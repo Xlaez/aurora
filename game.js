@@ -63,6 +63,7 @@ function resize() {
 function reset() {
   player.x = 0;
   player.targetX = 0;
+  player.y = 0.62;
   player.speed = 82;
   player.targetSpeed = 132;
   player.boost = 1;
@@ -169,7 +170,7 @@ function spawnTraffic() {
     width: 0.13 + Math.random() * 0.018,
     height: 0.18,
     color: trafficColors[Math.floor(Math.random() * trafficColors.length)],
-    speed: 0.28 + progress * 0.16 + Math.random() * 0.14,
+    trafficSpeed: 68 + progress * 68 + Math.random() * 34,
     scored: false,
   });
 }
@@ -199,6 +200,12 @@ function update(dt) {
   player.targetX = clamp(player.targetX, -0.68, 0.68);
   player.x = lerp(player.x, player.targetX, 1 - Math.pow(0.001, dt));
   player.speed = lerp(player.speed, desiredSpeed, 1 - Math.pow(0.16, dt));
+
+  const speedRange = Math.max(1, state.maxSpeed - minSpeed);
+  const speedFeel = clamp((player.speed - minSpeed) / speedRange, 0, 1);
+  const targetRoadPosition = 0.64 - speedFeel * 0.24 + (isBraking ? 0.08 : 0);
+  player.y = lerp(player.y, clamp(targetRoadPosition, 0.4, 0.72), 1 - Math.pow(0.006, dt));
+
   player.boost = clamp(player.boost + (boost ? -0.34 : 0.16) * dt, 0, 1);
   player.invulnerable = Math.max(0, player.invulnerable - dt);
 
@@ -216,7 +223,8 @@ function update(dt) {
   }
 
   for (const car of state.traffic) {
-    car.z += dt * car.speed * (0.55 + pace * 0.82);
+    const relativeSpeed = player.speed - car.trafficSpeed;
+    car.z += dt * (relativeSpeed / state.maxSpeed) * (0.82 + pace * 0.35);
     if (!car.scored && car.z > player.y + 0.08) {
       car.scored = true;
       state.combo = clamp(state.combo + 0.22, 1, 6.5);
@@ -225,13 +233,13 @@ function update(dt) {
     }
   }
 
-  state.traffic = state.traffic.filter((car) => car.z < 1.04);
+  state.traffic = state.traffic.filter((car) => car.z > 0.008 && car.z < Math.min(1.06, player.y + 0.34));
 
   const p = playerBox();
   for (const car of state.traffic) {
     const c = project(car);
     const sameLane = Math.abs(player.x - car.lane) < 0.2;
-    const bodyDepth = car.z > player.y - 0.13 && car.z < player.y + 0.3;
+    const bodyDepth = car.z > player.y - 0.13 && car.z < player.y + 0.34;
     const overlapX = sameLane && Math.abs(p.x - c.x) < (p.w + c.w) * 0.32;
     const overlapY = bodyDepth && Math.abs(p.y - c.y) < (p.h + c.h) * 0.62;
     if (overlapX && overlapY && player.invulnerable <= 0) {
