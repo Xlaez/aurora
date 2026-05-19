@@ -362,40 +362,122 @@ function drawRoad() {
 function drawCar(car, isPlayer = false) {
   const p = isPlayer ? playerBox() : project(car);
   const tilt = isPlayer ? (player.targetX - player.x) * 0.22 : 0;
+  const paint = isPlayer ? "#55d2ff" : car.color;
+  const darkPaint = isPlayer ? "#0b5794" : "#111a2b";
+  const glass = ctx.createLinearGradient(0, -p.h * 0.36, 0, p.h * 0.18);
+  glass.addColorStop(0, "rgba(222, 251, 255, 0.86)");
+  glass.addColorStop(0.28, "rgba(80, 188, 226, 0.42)");
+  glass.addColorStop(1, "rgba(4, 13, 28, 0.88)");
 
   ctx.save();
   ctx.translate(p.x, p.y);
   ctx.rotate(tilt);
-  ctx.shadowColor = isPlayer ? "rgba(92, 212, 255, 0.9)" : `${car.color}99`;
-  ctx.shadowBlur = isPlayer ? 28 : 18;
 
-  ctx.fillStyle = "rgba(0,0,0,0.34)";
+  ctx.shadowColor = "rgba(0, 0, 0, 0.48)";
+  ctx.shadowBlur = 18;
+  ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
   ctx.beginPath();
-  ctx.ellipse(0, p.h * 0.44, p.w * 0.42, p.h * 0.16, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, p.h * 0.45, p.w * 0.48, p.h * 0.16, 0, 0, Math.PI * 2);
   ctx.fill();
+  ctx.shadowBlur = 0;
 
-  const body = ctx.createLinearGradient(-p.w * 0.4, -p.h * 0.5, p.w * 0.4, p.h * 0.55);
-  body.addColorStop(0, isPlayer ? "#f6ffff" : "#ffffff");
-  body.addColorStop(0.34, isPlayer ? "#75dcff" : car.color);
-  body.addColorStop(1, isPlayer ? "#0e5594" : "#162036");
+  const wheelW = p.w * 0.16;
+  const wheelH = p.h * 0.28;
+  const wheelY = [-p.h * 0.25, p.h * 0.25];
+  for (const y of wheelY) {
+    ctx.fillStyle = "#050914";
+    roundedRect(-p.w * 0.53, y - wheelH * 0.5, wheelW, wheelH, wheelW * 0.42);
+    ctx.fill();
+    roundedRect(p.w * 0.37, y - wheelH * 0.5, wheelW, wheelH, wheelW * 0.42);
+    ctx.fill();
 
-  roundedRect(-p.w * 0.45, -p.h * 0.45, p.w * 0.9, p.h * 0.9, p.w * 0.18);
+    ctx.fillStyle = "rgba(255,255,255,0.16)";
+    roundedRect(-p.w * 0.49, y - wheelH * 0.35, wheelW * 0.24, wheelH * 0.7, wheelW * 0.2);
+    ctx.fill();
+    roundedRect(p.w * 0.45, y - wheelH * 0.35, wheelW * 0.24, wheelH * 0.7, wheelW * 0.2);
+    ctx.fill();
+  }
+
+  const body = ctx.createLinearGradient(-p.w * 0.5, -p.h * 0.52, p.w * 0.55, p.h * 0.56);
+  body.addColorStop(0, "#f8ffff");
+  body.addColorStop(0.18, paint);
+  body.addColorStop(0.58, isPlayer ? "#168bd5" : paint);
+  body.addColorStop(1, darkPaint);
+
+  ctx.shadowColor = isPlayer ? "rgba(92, 212, 255, 0.62)" : `${paint}77`;
+  ctx.shadowBlur = isPlayer ? 22 : 13;
+  ctx.beginPath();
+  ctx.moveTo(-p.w * 0.21, -p.h * 0.53);
+  ctx.bezierCurveTo(-p.w * 0.42, -p.h * 0.49, -p.w * 0.5, -p.h * 0.28, -p.w * 0.48, -p.h * 0.04);
+  ctx.lineTo(-p.w * 0.43, p.h * 0.32);
+  ctx.bezierCurveTo(-p.w * 0.38, p.h * 0.51, -p.w * 0.21, p.h * 0.57, 0, p.h * 0.58);
+  ctx.bezierCurveTo(p.w * 0.21, p.h * 0.57, p.w * 0.38, p.h * 0.51, p.w * 0.43, p.h * 0.32);
+  ctx.lineTo(p.w * 0.48, -p.h * 0.04);
+  ctx.bezierCurveTo(p.w * 0.5, -p.h * 0.28, p.w * 0.42, -p.h * 0.49, p.w * 0.21, -p.h * 0.53);
+  ctx.bezierCurveTo(p.w * 0.1, -p.h * 0.56, -p.w * 0.1, -p.h * 0.56, -p.w * 0.21, -p.h * 0.53);
+  ctx.closePath();
   ctx.fillStyle = body;
   ctx.fill();
+  ctx.shadowBlur = 0;
 
-  roundedRect(-p.w * 0.26, -p.h * 0.34, p.w * 0.52, p.h * 0.38, p.w * 0.13);
-  ctx.fillStyle = "rgba(5, 18, 34, 0.72)";
+  ctx.strokeStyle = "rgba(255,255,255,0.5)";
+  ctx.lineWidth = Math.max(1, p.w * 0.018);
+  ctx.stroke();
+
+  ctx.fillStyle = "rgba(255,255,255,0.22)";
+  ctx.beginPath();
+  ctx.moveTo(-p.w * 0.29, -p.h * 0.37);
+  ctx.lineTo(-p.w * 0.08, -p.h * 0.48);
+  ctx.lineTo(-p.w * 0.02, p.h * 0.5);
+  ctx.lineTo(-p.w * 0.22, p.h * 0.43);
+  ctx.closePath();
   ctx.fill();
 
-  ctx.fillStyle = isPlayer ? "#eaffff" : "rgba(255,255,255,0.86)";
-  roundedRect(-p.w * 0.39, -p.h * 0.5, p.w * 0.18, p.h * 0.09, 8);
+  roundedRect(-p.w * 0.27, -p.h * 0.25, p.w * 0.54, p.h * 0.34, p.w * 0.11);
+  ctx.fillStyle = glass;
   ctx.fill();
-  roundedRect(p.w * 0.21, -p.h * 0.5, p.w * 0.18, p.h * 0.09, 8);
+  ctx.strokeStyle = "rgba(255,255,255,0.26)";
+  ctx.lineWidth = Math.max(1, p.w * 0.012);
+  ctx.stroke();
+
+  ctx.fillStyle = "rgba(5, 13, 28, 0.38)";
+  roundedRect(-p.w * 0.33, p.h * 0.16, p.w * 0.66, p.h * 0.18, p.w * 0.08);
   ctx.fill();
+
+  ctx.strokeStyle = "rgba(234,250,255,0.32)";
+  ctx.lineWidth = Math.max(1, p.w * 0.014);
+  ctx.beginPath();
+  ctx.moveTo(0, -p.h * 0.48);
+  ctx.lineTo(0, p.h * 0.52);
+  ctx.stroke();
+
+  ctx.fillStyle = "rgba(4, 12, 24, 0.7)";
+  roundedRect(-p.w * 0.22, -p.h * 0.52, p.w * 0.44, p.h * 0.06, p.w * 0.04);
+  ctx.fill();
+
+  const lightColor = isPlayer ? "#ecffff" : "#fff6d8";
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.fillStyle = lightColor;
+  roundedRect(-p.w * 0.39, -p.h * 0.48, p.w * 0.17, p.h * 0.07, p.w * 0.04);
+  ctx.fill();
+  roundedRect(p.w * 0.22, -p.h * 0.48, p.w * 0.17, p.h * 0.07, p.w * 0.04);
+  ctx.fill();
+
+  ctx.fillStyle = isPlayer ? "rgba(142, 232, 255, 0.8)" : "rgba(255, 94, 112, 0.82)";
+  roundedRect(-p.w * 0.34, p.h * 0.47, p.w * 0.22, p.h * 0.07, p.w * 0.04);
+  ctx.fill();
+  roundedRect(p.w * 0.12, p.h * 0.47, p.w * 0.22, p.h * 0.07, p.w * 0.04);
+  ctx.fill();
+  ctx.restore();
 
   if (isPlayer) {
-    ctx.fillStyle = "rgba(148, 232, 255, 0.72)";
-    roundedRect(-p.w * 0.26, p.h * 0.42, p.w * 0.52, p.h * 0.16, 20);
+    ctx.fillStyle = "rgba(226, 252, 255, 0.86)";
+    roundedRect(-p.w * 0.18, p.h * 0.54, p.w * 0.36, p.h * 0.07, p.w * 0.05);
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(98, 217, 255, 0.62)";
+    roundedRect(-p.w * 0.31, p.h * 0.33, p.w * 0.62, p.h * 0.08, p.w * 0.06);
     ctx.fill();
   }
 
