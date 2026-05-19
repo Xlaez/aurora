@@ -142,7 +142,13 @@ function playerBox() {
 
 function spawnTraffic() {
   const progress = raceProgress();
-  const safeGap = 0.34 - progress * 0.08;
+  const maxTraffic = 3 + Math.floor(progress * 2);
+  const verticalGap = 0.52 - progress * 0.1;
+  const safeGap = 0.42 - progress * 0.08;
+
+  if (state.traffic.length >= maxTraffic) return;
+  if (state.traffic.some((car) => car.z < verticalGap)) return;
+
   const occupied = new Set(state.traffic.filter((car) => car.z < safeGap).map((car) => car.laneIndex));
   const nearbyCars = state.traffic.filter((car) => car.z < safeGap * 0.9);
   const blockedLanes = new Set(nearbyCars.map((car) => car.laneIndex));
@@ -156,10 +162,10 @@ function spawnTraffic() {
     laneIndex,
     lane: lanes[laneIndex],
     z: 0.02,
-    width: 0.15 + Math.random() * 0.025,
+    width: 0.13 + Math.random() * 0.018,
     height: 0.18,
     color: trafficColors[Math.floor(Math.random() * trafficColors.length)],
-    speed: 0.28 + raceProgress() * 0.16 + Math.random() * 0.16,
+    speed: 0.24 + progress * 0.13 + Math.random() * 0.12,
     scored: false,
   });
 }
@@ -191,7 +197,7 @@ function update(dt) {
 
   if (spawnTimer <= 0) {
     spawnTraffic();
-    spawnTimer = 1.08 + Math.random() * 0.72 - progress * 0.32;
+    spawnTimer = 1.7 + Math.random() * 0.95 - progress * 0.42;
   }
 
   for (const car of state.traffic) {
@@ -209,8 +215,8 @@ function update(dt) {
   const p = playerBox();
   for (const car of state.traffic) {
     const c = project(car);
-    const overlapX = Math.abs(p.x - c.x) < (p.w + c.w) * 0.36;
-    const overlapY = Math.abs(p.y - c.y) < (p.h + c.h) * 0.38;
+    const overlapX = Math.abs(p.x - c.x) < (p.w + c.w) * 0.29;
+    const overlapY = Math.abs(p.y - c.y) < (p.h + c.h) * 0.32;
     if (overlapX && overlapY && player.invulnerable <= 0) {
       makeSparks(p.x, p.y, "#ffffff", 42);
       state.flash = 1;
