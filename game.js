@@ -142,9 +142,9 @@ function playerBox() {
 
 function spawnTraffic() {
   const progress = raceProgress();
-  const maxTraffic = 3 + Math.floor(progress * 2);
-  const verticalGap = 0.52 - progress * 0.1;
-  const safeGap = 0.42 - progress * 0.08;
+  const maxTraffic = 4 + Math.floor(progress * 2);
+  const verticalGap = 0.4 - progress * 0.08;
+  const safeGap = 0.34 - progress * 0.06;
 
   if (state.traffic.length >= maxTraffic) return;
   if (state.traffic.some((car) => car.z < verticalGap)) return;
@@ -165,7 +165,7 @@ function spawnTraffic() {
     width: 0.13 + Math.random() * 0.018,
     height: 0.18,
     color: trafficColors[Math.floor(Math.random() * trafficColors.length)],
-    speed: 0.24 + progress * 0.13 + Math.random() * 0.12,
+    speed: 0.28 + progress * 0.16 + Math.random() * 0.14,
     scored: false,
   });
 }
@@ -175,8 +175,8 @@ function update(dt) {
   const steerRight = keys.has("ArrowRight") || keys.has("d");
   const boost = (keys.has(" ") || pointerBoost) && player.boost > 0.04;
   const progress = raceProgress();
-  const cruiseSpeed = 118 + progress * 104;
-  const boostSpeed = Math.min(state.maxSpeed, cruiseSpeed + 42 + progress * 24);
+  const cruiseSpeed = 132 + progress * 106;
+  const boostSpeed = Math.min(state.maxSpeed, cruiseSpeed + 48 + progress * 24);
   const desiredSpeed = boost ? boostSpeed : cruiseSpeed;
 
   if (steerLeft) player.targetX -= dt * 1.35;
@@ -197,7 +197,7 @@ function update(dt) {
 
   if (spawnTimer <= 0) {
     spawnTraffic();
-    spawnTimer = 1.7 + Math.random() * 0.95 - progress * 0.42;
+    spawnTimer = 1.15 + Math.random() * 0.7 - progress * 0.34;
   }
 
   for (const car of state.traffic) {
@@ -215,8 +215,10 @@ function update(dt) {
   const p = playerBox();
   for (const car of state.traffic) {
     const c = project(car);
-    const overlapX = Math.abs(p.x - c.x) < (p.w + c.w) * 0.29;
-    const overlapY = Math.abs(p.y - c.y) < (p.h + c.h) * 0.32;
+    const sameLane = Math.abs(player.x - car.lane) < 0.2;
+    const closeDepth = Math.abs(player.y - car.z) < 0.105;
+    const overlapX = sameLane && Math.abs(p.x - c.x) < (p.w + c.w) * 0.32;
+    const overlapY = closeDepth && Math.abs(p.y - c.y) < (p.h + c.h) * 0.36;
     if (overlapX && overlapY && player.invulnerable <= 0) {
       makeSparks(p.x, p.y, "#ffffff", 42);
       state.flash = 1;
