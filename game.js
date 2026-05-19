@@ -112,8 +112,8 @@ function raceProgress() {
 }
 
 function roadX(n) {
-  const curve = Math.sin(state.distance * 0.0009 + n * 1.8) * 0.08;
-  return W * (0.5 + n * 0.34 + curve);
+  const curve = Math.sin(state.distance * 0.00055 + n * 1.7) * 0.035 * n;
+  return W * (0.5 + curve);
 }
 
 function roadWidth(n) {
@@ -443,16 +443,44 @@ function drawRoad() {
   }
 
   drawShoulderLines();
-  for (const lane of [-0.34, 0, 0.34]) {
-    for (let i = 0; i < 26; i += 1) {
-      const n = ((i / 26 + roadPulse * 0.026) % 1) ** 1.28;
-      const x = roadX(n) + lane * roadWidth(n) * 0.45;
-      const y = lerp(H * 0.35, H * 1.08, n);
-      const markW = 2 + n * 9;
-      const markH = 18 + n * 84;
-      ctx.fillStyle = `rgba(244, 247, 239, ${0.2 + n * 0.74})`;
-      roundedRect(x - markW * 0.5, y - markH * 0.5, markW, markH, markW);
-      ctx.fill();
+  drawLanePaint();
+}
+
+function roadPoint(n, offset) {
+  return {
+    x: roadX(n) + offset * roadWidth(n) * 0.45,
+    y: lerp(H * 0.35, H * 1.08, n),
+    w: roadWidth(n),
+  };
+}
+
+function drawRoadPaintSegment(offset, n1, n2, widthFactor, color) {
+  const a = roadPoint(n1, offset);
+  const b = roadPoint(n2, offset);
+  const aw = a.w * widthFactor;
+  const bw = b.w * widthFactor;
+
+  ctx.beginPath();
+  ctx.moveTo(a.x - aw, a.y);
+  ctx.lineTo(a.x + aw, a.y);
+  ctx.lineTo(b.x + bw, b.y);
+  ctx.lineTo(b.x - bw, b.y);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function drawLanePaint() {
+  const dashCount = 22;
+  const dashDepth = 0.034;
+  for (const offset of [-0.34, 0, 0.34]) {
+    for (let i = 0; i < dashCount; i += 1) {
+      const raw = (i / dashCount + roadPulse * 0.014) % 1;
+      if (raw > 0.94) continue;
+      const n1 = raw ** 1.18;
+      const n2 = Math.min(1.03, (raw + dashDepth + raw * 0.02) ** 1.18);
+      const alpha = 0.34 + n1 * 0.58;
+      drawRoadPaintSegment(offset, n1, n2, 0.0048, `rgba(245, 246, 235, ${alpha})`);
     }
   }
 }
@@ -487,15 +515,11 @@ function drawBarrierSegment(x1, y1, w1, x2, y2, w2, side, n, i) {
 
 function drawShoulderLines() {
   for (const side of [-1, 1]) {
-    for (let i = 0; i < 34; i += 1) {
-      const n = ((i / 34 + roadPulse * 0.018) % 1) ** 1.2;
-      const x = roadX(n) + side * roadWidth(n) * 0.48;
-      const y = lerp(H * 0.35, H * 1.08, n);
-      const lineW = 2 + n * 10;
-      const lineH = 28 + n * 110;
-      ctx.fillStyle = `rgba(248, 248, 238, ${0.18 + n * 0.7})`;
-      roundedRect(x - lineW * 0.5, y - lineH * 0.5, lineW, lineH, lineW);
-      ctx.fill();
+    for (let i = 0; i < 72; i += 1) {
+      const n1 = i / 72;
+      const n2 = (i + 1) / 72;
+      const alpha = 0.22 + n1 * 0.56;
+      drawRoadPaintSegment(side * 1.04, n1, n2, 0.0058, `rgba(248, 248, 238, ${alpha})`);
     }
   }
 }
