@@ -26,6 +26,8 @@ let spawnTimer = 0;
 let roadPulse = 0;
 let pointerActive = false;
 let pointerBoost = false;
+let pointerThrottle = false;
+let pointerBrake = false;
 
 const player = {
   x: 0,
@@ -33,6 +35,7 @@ const player = {
   width: 0.16,
   height: 0.18,
   targetX: 0,
+  targetSpeed: 0,
   speed: 0,
   boost: 1,
   invulnerable: 0,
@@ -61,6 +64,7 @@ function reset() {
   player.x = 0;
   player.targetX = 0;
   player.speed = 82;
+  player.targetSpeed = 132;
   player.boost = 1;
   player.invulnerable = 1.4;
   state.score = 0;
@@ -173,11 +177,22 @@ function spawnTraffic() {
 function update(dt) {
   const steerLeft = keys.has("ArrowLeft") || keys.has("a");
   const steerRight = keys.has("ArrowRight") || keys.has("d");
+  const throttle = keys.has("ArrowUp") || keys.has("w");
+  const brake = keys.has("ArrowDown") || keys.has("s");
+  const isThrottling = throttle || pointerThrottle;
+  const isBraking = brake || pointerBrake;
   const boost = (keys.has(" ") || pointerBoost) && player.boost > 0.04;
   const progress = raceProgress();
-  const cruiseSpeed = 132 + progress * 106;
-  const boostSpeed = Math.min(state.maxSpeed, cruiseSpeed + 48 + progress * 24);
-  const desiredSpeed = boost ? boostSpeed : cruiseSpeed;
+  const minSpeed = 108 + progress * 58;
+  const maxCruiseSpeed = 142 + progress * 96;
+
+  player.targetSpeed = Math.max(player.targetSpeed, minSpeed);
+  if (isThrottling) player.targetSpeed += dt * (76 + progress * 28);
+  if (isBraking) player.targetSpeed -= dt * 118;
+  player.targetSpeed = clamp(player.targetSpeed, minSpeed, maxCruiseSpeed);
+
+  const boostSpeed = Math.min(state.maxSpeed, player.targetSpeed + 48 + progress * 24);
+  const desiredSpeed = boost ? boostSpeed : player.targetSpeed;
 
   if (steerLeft) player.targetX -= dt * 1.35;
   if (steerRight) player.targetX += dt * 1.35;
@@ -700,7 +715,7 @@ function loop(now) {
 
 window.addEventListener("resize", resize);
 window.addEventListener("keydown", (event) => {
-  if (["ArrowLeft", "ArrowRight", " ", "a", "d"].includes(event.key)) event.preventDefault();
+  if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " ", "a", "d", "w", "s"].includes(event.key)) event.preventDefault();
   keys.add(event.key);
   keys.add(event.key.toLowerCase());
   if (event.key === "Escape") pauseToggle();
@@ -724,11 +739,15 @@ canvas.addEventListener("pointermove", (event) => {
 canvas.addEventListener("pointerup", () => {
   pointerActive = false;
   pointerBoost = false;
+  pointerThrottle = false;
+  pointerBrake = false;
 });
 
 canvas.addEventListener("pointercancel", () => {
   pointerActive = false;
   pointerBoost = false;
+  pointerThrottle = false;
+  pointerBrake = false;
 });
 
 function handlePointer(event) {
@@ -736,7 +755,9 @@ function handlePointer(event) {
   const x = (event.clientX - rect.left) / rect.width;
   const y = (event.clientY - rect.top) / rect.height;
   player.targetX = clamp((x - 0.5) * 1.55, -0.68, 0.68);
-  pointerBoost = y > 0.68;
+  pointerThrottle = y < 0.34;
+  pointerBrake = y > 0.72;
+  pointerBoost = y > 0.58 && y <= 0.72;
 }
 
 startButton.addEventListener("click", start);
