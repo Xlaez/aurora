@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aurora GP</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="game-panel" aria-label="Aurora GP racing game">
+        <canvas id="gameCanvas" width="1280" height="720"></canvas>
+
+        <div class="hud">
+          <div class="metric">
+            <span>Speed</span>
+            <strong id="speedText">0</strong>
+          </div>
+          <div class="metric">
+            <span>Score</span>
+            <strong id="scoreText">0</strong>
+          </div>
+          <div class="metric">
+            <span>Combo</span>
+            <strong id="comboText">x1.0</strong>
+          </div>
+        </div>
+
+        <div class="status-bar">
+          <div class="meter">
+            <span id="boostFill"></span>
+          </div>
+          <button class="icon-button" id="pauseButton" aria-label="Pause game" title="Pause">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 5h3v14H8zM13 5h3v14h-3z"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="overlay" id="startOverlay">
+          <div class="glass-card">
+            <p class="eyebrow">Canvas Racing</p>
+            <h1>Aurora GP</h1>
+            <p class="copy">Slip through neon traffic, ride the light-blue expressway, and chain near misses for a higher combo.</p>
+            <button id="startButton" class="primary-button">Start Race</button>
+          </div>
+        </div>
+
+        <div class="overlay hidden" id="gameOverOverlay">
+          <div class="glass-card small">
+            <p class="eyebrow">Race Finished</p>
+            <h2>Impact</h2>
+            <p class="copy" id="finalScore">Score 0</p>
+            <button id="restartButton" class="primary-button">Race Again</button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script src="game.js"></script>
+  </body>
+</html>
