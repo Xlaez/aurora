@@ -201,8 +201,7 @@ function update(dt) {
   }
 
   for (const car of state.traffic) {
-    const passBoost = car.z > player.y ? 1 + (car.z - player.y) * 5.5 : 1;
-    car.z += dt * car.speed * (0.55 + pace * 0.82) * passBoost;
+    car.z += dt * car.speed * (0.55 + pace * 0.82);
     if (!car.scored && car.z > player.y + 0.08) {
       car.scored = true;
       state.combo = clamp(state.combo + 0.22, 1, 6.5);
