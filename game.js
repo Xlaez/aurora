@@ -42,7 +42,7 @@ const state = {
   score: 0,
   combo: 1,
   distance: 0,
-  maxSpeed: 308,
+  maxSpeed: 286,
   traffic: [],
   particles: [],
   flash: 0,
@@ -60,7 +60,7 @@ function resize() {
 function reset() {
   player.x = 0;
   player.targetX = 0;
-  player.speed = 132;
+  player.speed = 82;
   player.boost = 1;
   player.invulnerable = 1.4;
   state.score = 0;
@@ -107,6 +107,10 @@ function lerp(a, b, t) {
   return a + (b - a) * t;
 }
 
+function raceProgress() {
+  return clamp(state.distance / 28000, 0, 1);
+}
+
 function roadX(n) {
   const curve = Math.sin(state.distance * 0.0009 + n * 1.8) * 0.08;
   return W * (0.5 + n * 0.34 + curve);
@@ -137,7 +141,14 @@ function playerBox() {
 }
 
 function spawnTraffic() {
-  const occupied = new Set(state.traffic.filter((car) => car.z < 0.3).map((car) => car.laneIndex));
+  const progress = raceProgress();
+  const safeGap = 0.34 - progress * 0.08;
+  const occupied = new Set(state.traffic.filter((car) => car.z < safeGap).map((car) => car.laneIndex));
+  const nearbyCars = state.traffic.filter((car) => car.z < safeGap * 0.9);
+  const blockedLanes = new Set(nearbyCars.map((car) => car.laneIndex));
+
+  if (blockedLanes.size >= lanes.length - 1) return;
+
   const options = lanes.map((_, i) => i).filter((i) => !occupied.has(i));
   if (!options.length) return;
   const laneIndex = options[Math.floor(Math.random() * options.length)];
@@ -148,7 +159,7 @@ function spawnTraffic() {
     width: 0.15 + Math.random() * 0.025,
     height: 0.18,
     color: trafficColors[Math.floor(Math.random() * trafficColors.length)],
-    speed: 0.36 + Math.random() * 0.22,
+    speed: 0.28 + raceProgress() * 0.16 + Math.random() * 0.16,
     scored: false,
   });
 }
@@ -157,13 +168,16 @@ function update(dt) {
   const steerLeft = keys.has("ArrowLeft") || keys.has("a");
   const steerRight = keys.has("ArrowRight") || keys.has("d");
   const boost = (keys.has(" ") || pointerBoost) && player.boost > 0.04;
-  const desiredSpeed = boost ? state.maxSpeed : 218;
+  const progress = raceProgress();
+  const cruiseSpeed = 118 + progress * 104;
+  const boostSpeed = Math.min(state.maxSpeed, cruiseSpeed + 42 + progress * 24);
+  const desiredSpeed = boost ? boostSpeed : cruiseSpeed;
 
   if (steerLeft) player.targetX -= dt * 1.35;
   if (steerRight) player.targetX += dt * 1.35;
   player.targetX = clamp(player.targetX, -0.68, 0.68);
   player.x = lerp(player.x, player.targetX, 1 - Math.pow(0.001, dt));
-  player.speed = lerp(player.speed, desiredSpeed, 1 - Math.pow(0.05, dt));
+  player.speed = lerp(player.speed, desiredSpeed, 1 - Math.pow(0.16, dt));
   player.boost = clamp(player.boost + (boost ? -0.34 : 0.16) * dt, 0, 1);
   player.invulnerable = Math.max(0, player.invulnerable - dt);
 
@@ -177,11 +191,11 @@ function update(dt) {
 
   if (spawnTimer <= 0) {
     spawnTraffic();
-    spawnTimer = 0.44 + Math.random() * 0.5 - pace * 0.18;
+    spawnTimer = 1.08 + Math.random() * 0.72 - progress * 0.32;
   }
 
   for (const car of state.traffic) {
-    car.z += dt * car.speed * (0.68 + pace * 0.95);
+    car.z += dt * car.speed * (0.55 + pace * 0.82);
     if (!car.scored && car.z > player.y + 0.08) {
       car.scored = true;
       state.combo = clamp(state.combo + 0.22, 1, 6.5);
