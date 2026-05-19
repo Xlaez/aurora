@@ -258,28 +258,22 @@ function roundedRect(x, y, w, h, r) {
 
 function drawSky() {
   const sky = ctx.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, "#eefdff");
-  sky.addColorStop(0.22, "#aeefff");
-  sky.addColorStop(0.48, "#50c5ff");
-  sky.addColorStop(0.78, "#15294a");
-  sky.addColorStop(1, "#07111f");
+  sky.addColorStop(0, "#eaf8ff");
+  sky.addColorStop(0.2, "#b9eaff");
+  sky.addColorStop(0.5, "#68c6ec");
+  sky.addColorStop(0.78, "#31587b");
+  sky.addColorStop(1, "#142237");
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, H);
 
   ctx.globalAlpha = 0.75;
-  drawSun(W * 0.74, H * 0.18, Math.min(W, H) * 0.095);
+  drawSun(W * 0.76, H * 0.18, Math.min(W, H) * 0.085);
   ctx.globalAlpha = 1;
 
-  for (let i = 0; i < 42; i += 1) {
-    const n = (i / 42 + (state.distance * 0.000025)) % 1;
-    const y = H * (0.08 + n * 0.44);
-    const x = (Math.sin(i * 17.1) * 0.5 + 0.5) * W;
-    const size = 1 + n * 2.2;
-    ctx.fillStyle = `rgba(255,255,255,${0.12 + n * 0.3})`;
-    ctx.fillRect(x, y, size, size);
-  }
-
   drawMountains();
+  drawBay();
+  drawBridge();
+  drawSkyline();
 }
 
 function drawSun(x, y, r) {
@@ -299,8 +293,8 @@ function drawSun(x, y, r) {
 
 function drawMountains() {
   for (let layer = 0; layer < 3; layer += 1) {
-    const base = H * (0.42 + layer * 0.06);
-    const amp = H * (0.09 + layer * 0.025);
+    const base = H * (0.36 + layer * 0.06);
+    const amp = H * (0.07 + layer * 0.025);
     const parallax = state.distance * (0.012 + layer * 0.008);
     ctx.beginPath();
     ctx.moveTo(0, H);
@@ -310,8 +304,101 @@ function drawMountains() {
     }
     ctx.lineTo(W, H);
     ctx.closePath();
-    ctx.fillStyle = `rgba(${12 + layer * 10}, ${48 + layer * 22}, ${78 + layer * 24}, ${0.32 + layer * 0.12})`;
+    ctx.fillStyle = `rgba(${35 + layer * 12}, ${83 + layer * 18}, ${100 + layer * 20}, ${0.28 + layer * 0.11})`;
     ctx.fill();
+  }
+}
+
+function drawBay() {
+  const waterY = H * 0.48;
+  const bay = ctx.createLinearGradient(0, waterY, 0, H * 0.68);
+  bay.addColorStop(0, "rgba(167, 225, 240, 0.5)");
+  bay.addColorStop(1, "rgba(41, 100, 132, 0.28)");
+  ctx.fillStyle = bay;
+  ctx.fillRect(0, waterY, W, H * 0.22);
+
+  ctx.strokeStyle = "rgba(234, 252, 255, 0.22)";
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 18; i += 1) {
+    const y = waterY + i * H * 0.011;
+    const offset = (state.distance * 0.015 + i * 31) % W;
+    ctx.beginPath();
+    ctx.moveTo(-W + offset, y);
+    ctx.lineTo(offset, y + Math.sin(i) * 3);
+    ctx.lineTo(W + offset, y);
+    ctx.stroke();
+  }
+}
+
+function drawBridge() {
+  const baseY = H * 0.43;
+  const left = W * 0.05;
+  const right = W * 0.44;
+  const towerW = W * 0.012;
+  const towerH = H * 0.16;
+
+  ctx.strokeStyle = "rgba(205, 235, 241, 0.42)";
+  ctx.lineWidth = Math.max(1, W * 0.003);
+  ctx.beginPath();
+  ctx.moveTo(left, baseY);
+  ctx.bezierCurveTo(W * 0.16, baseY - H * 0.13, W * 0.29, baseY - H * 0.13, right, baseY);
+  ctx.stroke();
+
+  ctx.strokeStyle = "rgba(226, 247, 251, 0.34)";
+  ctx.lineWidth = Math.max(1, W * 0.0015);
+  for (let i = 0; i <= 12; i += 1) {
+    const x = lerp(left, right, i / 12);
+    const sag = Math.sin((i / 12) * Math.PI) * H * 0.1;
+    ctx.beginPath();
+    ctx.moveTo(x, baseY - sag);
+    ctx.lineTo(x, baseY + H * 0.035);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = "rgba(198, 229, 236, 0.38)";
+  for (const x of [W * 0.13, W * 0.36]) {
+    roundedRect(x - towerW * 0.5, baseY - towerH, towerW, towerH * 1.2, 2);
+    ctx.fill();
+    roundedRect(x - towerW * 1.7, baseY - towerH * 0.62, towerW * 3.4, towerW * 0.8, 2);
+    ctx.fill();
+  }
+
+  ctx.strokeStyle = "rgba(238, 250, 252, 0.32)";
+  ctx.lineWidth = Math.max(1, W * 0.003);
+  ctx.beginPath();
+  ctx.moveTo(0, baseY + H * 0.035);
+  ctx.lineTo(W * 0.5, baseY + H * 0.035);
+  ctx.stroke();
+}
+
+function drawSkyline() {
+  const base = H * 0.52;
+  const buildings = [
+    [0.58, 0.09, 0.045],
+    [0.62, 0.14, 0.032],
+    [0.66, 0.1, 0.05],
+    [0.71, 0.22, 0.026],
+    [0.75, 0.13, 0.04],
+    [0.8, 0.17, 0.035],
+    [0.85, 0.11, 0.052],
+    [0.91, 0.15, 0.038],
+  ];
+
+  ctx.fillStyle = "rgba(17, 45, 65, 0.56)";
+  for (const [x, h, w] of buildings) {
+    const bx = W * x;
+    const bw = W * w;
+    const bh = H * h;
+    roundedRect(bx - bw * 0.5, base - bh, bw, bh, 3);
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(221, 246, 251, 0.16)";
+    for (let wy = base - bh + 8; wy < base - 8; wy += 12) {
+      for (let wx = bx - bw * 0.34; wx < bx + bw * 0.28; wx += 11) {
+        ctx.fillRect(wx, wy, 3, 5);
+      }
+    }
+    ctx.fillStyle = "rgba(17, 45, 65, 0.56)";
   }
 }
 
@@ -333,28 +420,81 @@ function drawRoad() {
     ctx.lineTo(x2 + w2 * 0.5, y2);
     ctx.lineTo(x2 - w2 * 0.5, y2);
     ctx.closePath();
-    ctx.fillStyle = i % 2 ? "#102340" : "#0c1b32";
+    const asphalt = ctx.createLinearGradient(0, y1, 0, y2);
+    asphalt.addColorStop(0, i % 2 ? "#28303a" : "#222a33");
+    asphalt.addColorStop(0.55, "#171f29");
+    asphalt.addColorStop(1, i % 2 ? "#101722" : "#0e151f");
+    ctx.fillStyle = asphalt;
     ctx.fill();
 
-    const edgeGlow = i % 2 ? "rgba(153,234,255,0.5)" : "rgba(255,255,255,0.18)";
-    ctx.strokeStyle = edgeGlow;
-    ctx.lineWidth = 2 + n1 * 6;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
+    ctx.lineWidth = 1 + n1 * 2;
     ctx.beginPath();
-    ctx.moveTo(x1 - w1 * 0.5, y1);
-    ctx.lineTo(x2 - w2 * 0.5, y2);
-    ctx.moveTo(x1 + w1 * 0.5, y1);
-    ctx.lineTo(x2 + w2 * 0.5, y2);
+    for (let grit = 0; grit < 3; grit += 1) {
+      const gx1 = x1 + (Math.sin(i * 9.7 + grit) * 0.4) * w1;
+      const gx2 = x2 + (Math.sin(i * 7.3 + grit) * 0.4) * w2;
+      ctx.moveTo(gx1, y1);
+      ctx.lineTo(gx2, y2);
+    }
     ctx.stroke();
+
+    drawBarrierSegment(x1, y1, w1, x2, y2, w2, -1, n1, i);
+    drawBarrierSegment(x1, y1, w1, x2, y2, w2, 1, n1, i);
   }
 
+  drawShoulderLines();
   for (const lane of [-0.34, 0, 0.34]) {
-    for (let i = 0; i < 34; i += 1) {
-      const n = ((i / 34 + roadPulse * 0.03) % 1) ** 1.35;
+    for (let i = 0; i < 26; i += 1) {
+      const n = ((i / 26 + roadPulse * 0.026) % 1) ** 1.28;
       const x = roadX(n) + lane * roadWidth(n) * 0.45;
       const y = lerp(H * 0.35, H * 1.08, n);
-      const h = 16 + n * 72;
-      ctx.fillStyle = `rgba(221, 249, 255, ${0.08 + n * 0.7})`;
-      roundedRect(x - (1 + n * 6), y - h * 0.5, 2 + n * 12, h, 20);
+      const markW = 2 + n * 9;
+      const markH = 18 + n * 84;
+      ctx.fillStyle = `rgba(244, 247, 239, ${0.2 + n * 0.74})`;
+      roundedRect(x - markW * 0.5, y - markH * 0.5, markW, markH, markW);
+      ctx.fill();
+    }
+  }
+}
+
+function drawBarrierSegment(x1, y1, w1, x2, y2, w2, side, n, i) {
+  const inner1 = x1 + side * w1 * 0.53;
+  const outer1 = x1 + side * w1 * 0.66;
+  const inner2 = x2 + side * w2 * 0.53;
+  const outer2 = x2 + side * w2 * 0.66;
+
+  ctx.beginPath();
+  ctx.moveTo(inner1, y1);
+  ctx.lineTo(outer1, y1);
+  ctx.lineTo(outer2, y2);
+  ctx.lineTo(inner2, y2);
+  ctx.closePath();
+
+  const concrete = ctx.createLinearGradient(0, y1, 0, y2);
+  concrete.addColorStop(0, "rgba(205, 214, 213, 0.38)");
+  concrete.addColorStop(1, "rgba(92, 105, 111, 0.58)");
+  ctx.fillStyle = concrete;
+  ctx.fill();
+
+  if (i % 7 === 0 && n > 0.08) {
+    const rx = lerp(inner1, inner2, 0.5);
+    const ry = lerp(y1, y2, 0.5);
+    ctx.fillStyle = side < 0 ? "rgba(255, 226, 96, 0.85)" : "rgba(236, 249, 255, 0.78)";
+    roundedRect(rx - side * (4 + n * 14), ry - 2 - n * 3, 4 + n * 9, 4 + n * 5, 5);
+    ctx.fill();
+  }
+}
+
+function drawShoulderLines() {
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 34; i += 1) {
+      const n = ((i / 34 + roadPulse * 0.018) % 1) ** 1.2;
+      const x = roadX(n) + side * roadWidth(n) * 0.48;
+      const y = lerp(H * 0.35, H * 1.08, n);
+      const lineW = 2 + n * 10;
+      const lineH = 28 + n * 110;
+      ctx.fillStyle = `rgba(248, 248, 238, ${0.18 + n * 0.7})`;
+      roundedRect(x - lineW * 0.5, y - lineH * 0.5, lineW, lineH, lineW);
       ctx.fill();
     }
   }
