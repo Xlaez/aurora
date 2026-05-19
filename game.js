@@ -121,7 +121,7 @@ function roadWidth(n) {
 }
 
 function project(car) {
-  const n = clamp(car.z, 0.02, 1);
+  const n = Math.max(car.z, 0.02);
   const cx = roadX(n);
   const width = roadWidth(n);
   const y = lerp(H * 0.35, H * 1.08, n);
@@ -201,7 +201,8 @@ function update(dt) {
   }
 
   for (const car of state.traffic) {
-    car.z += dt * car.speed * (0.55 + pace * 0.82);
+    const passBoost = car.z > player.y ? 1 + (car.z - player.y) * 5.5 : 1;
+    car.z += dt * car.speed * (0.55 + pace * 0.82) * passBoost;
     if (!car.scored && car.z > player.y + 0.08) {
       car.scored = true;
       state.combo = clamp(state.combo + 0.22, 1, 6.5);
@@ -210,15 +211,15 @@ function update(dt) {
     }
   }
 
-  state.traffic = state.traffic.filter((car) => car.z < 1.18);
+  state.traffic = state.traffic.filter((car) => car.z < 1.04);
 
   const p = playerBox();
   for (const car of state.traffic) {
     const c = project(car);
     const sameLane = Math.abs(player.x - car.lane) < 0.2;
-    const closeDepth = Math.abs(player.y - car.z) < 0.105;
+    const bodyDepth = car.z > player.y - 0.13 && car.z < player.y + 0.3;
     const overlapX = sameLane && Math.abs(p.x - c.x) < (p.w + c.w) * 0.32;
-    const overlapY = closeDepth && Math.abs(p.y - c.y) < (p.h + c.h) * 0.36;
+    const overlapY = bodyDepth && Math.abs(p.y - c.y) < (p.h + c.h) * 0.62;
     if (overlapX && overlapY && player.invulnerable <= 0) {
       makeSparks(p.x, p.y, "#ffffff", 42);
       state.flash = 1;
